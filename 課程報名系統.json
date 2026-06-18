@@ -1,0 +1,403 @@
+{
+  "name": "(2-1)課程報名系統",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "5月份A課程報名系統",
+        "formDescription": "115年5月共有4個課程招生，請填寫以下報名資料",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "名字",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "電話",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "e-mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "報名課程",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "ChatGPT實戰班"
+                  },
+                  {
+                    "option": "AI行銷班"
+                  },
+                  {
+                    "option": "n8n自動化進階班"
+                  },
+                  {
+                    "option": "AI專案管理班"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b738573a-2e6e-4d7d-840a-2fcd6fd4b57a",
+      "name": "On form submission",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "115年5月課程報名資料",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "報名資料",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "報名時間": "={{ $json.submittedAt.toDateTime().format('yyyy-MM-dd') }}",
+            "電話": "={{ $json[\"電話\"] }}",
+            "姓名": "={{ $json[\"名字\"] }}",
+            "e-mail": "={{ $json[\"e-mail\"] }}",
+            "報名課程": "={{ $json[\"報名課程\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "報名時間",
+              "displayName": "報名時間",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "姓名",
+              "displayName": "姓名",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "電話",
+              "displayName": "電話",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "e-mail",
+              "displayName": "e-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "報名課程",
+              "displayName": "報名課程",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        0
+      ],
+      "id": "446eb816-6fde-402d-b3d0-50c55198ad71",
+      "name": "Append row in sheet",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "ChatGPT實戰班",
+                    "rightValue": "={{ $json[\"報名課程\"] }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3cc2e885-b1bd-4743-a6a9-c2ae6311a990"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ChatGPT實戰班"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f32a88dd-ac5e-436b-a1eb-f5b592824990",
+                    "leftValue": "AI行銷班",
+                    "rightValue": "={{ $json[\"報名課程\"] }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI行銷班"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "02848b4e-d5b9-4dbe-a36c-2be6dbda9375",
+                    "leftValue": "n8n自動化進階班",
+                    "rightValue": "={{ $json[\"報名課程\"] }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "n8n自動化進階班"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "43f9487f-f21a-45e4-9798-4cc78e5683ba",
+                    "leftValue": "AI專案管理班",
+                    "rightValue": "={{ $json[\"報名課程\"] }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI專案管理班"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -32
+      ],
+      "id": "4b5e82c3-9622-4597-abc1-63826ea0e285",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json['e-mail'] }}",
+        "subject": "【報名成功通知】ChatGPT 實戰班｜開課資訊與課前準備",
+        "emailType": "text",
+        "message": "親愛的學員您好：\n恭喜您成功報名《ChatGPT 實戰班》！\n我們將帶您從基礎操作到實務應用，學會如何運用AI 提升工作效率、內容產出與日常問題解決能力。\n課程資訊課程名稱：ChatGPT 實戰班上課日期：＿＿＿＿＿，上課時間：＿＿＿＿＿，上課地點：＿＿＿＿＿\n課前準備事項\n請於上課前完成以下準備：\n自備筆電、建立ChatGPT 帳號\n注意事項\n課程費用8000，請記得於5月20日前完成匯款，\n匯款帳號:中信銀行，404040404040\n若您已完成匯款，系統將於確認後寄送正式報到通知。如有問題，歡迎直接回覆此信件或加入官方Line 聯繫我們。\n期待與您一起進入AI 新時代！\n＿＿＿＿教育中心敬上",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -224
+      ],
+      "id": "dcdea6a3-23aa-488b-bec6-6d194a8c8452",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json['e-mail'] }}",
+        "subject": "【報名成功通知】AI 行銷班｜打造你的AI 行銷力",
+        "emailType": "text",
+        "message": "親愛的學員您好：\n您已成功報名《AI 行銷班》！\n這門課將帶您學會如何運用AI 工具快速產出：文案、社群貼文、廣告素材、短影音腳本與行銷企劃。\n課程資訊課程名稱：AI 行銷班上課日期：＿＿＿＿＿，上課時間：＿＿＿＿＿，上課地點：＿＿＿＿＿\n課前準備事項\n請於上課前完成以下準備：\n自備筆電、建立ChatGPT 帳號建議先安裝Canva 建議準備一個品牌／產品主題作為課堂實作\n注意事項\n課程費用6000，請記得於5月23日前完成匯款，\n匯款帳號:中信銀行，404040404040\n若您已完成匯款，系統將於確認後寄送正式報到通知。如有問題，歡迎直接回覆此信件或加入官方Line 聯繫我們。\n＿＿＿＿教育中心敬上",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -80
+      ],
+      "id": "4feb665e-a047-4a4a-b5ba-4aa40f67c4bd",
+      "name": "Send a message1",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json['e-mail'] }}",
+        "subject": "【報名成功】n8n 自動化進階班｜開始打造AI 自動化工作流",
+        "emailType": "text",
+        "message": "親愛的學員您好：\n感謝您報名《n8n 自動化進階班》！\n本課程將帶您從實務角度出發，學習如何串接：ChatGPT、Google Sheets、Gmail、Line、Webhook 等工具，建立真正能落地的AI 自動化流程。\n課程資訊課程名稱：n8n 自動化進階班上課日期：＿＿＿＿＿，上課時間：＿＿＿＿＿，上課地點：＿＿＿＿＿\n課前準備事項\n請於上課前完成以下準備：\n自備筆電、建立Gmail 帳號建立OpenAI 帳號建議先註冊n8n Cloud 帳號課堂實作\n注意事項\n課程費用9900，請記得於5月23日前完成匯款，\n匯款帳號:中信銀行，404040404040\n若您已完成匯款，系統將於確認後寄送正式報到通知。如有問題，歡迎直接回覆此信件或加入官方Line 聯繫我們。\n＿＿＿＿教育中心敬上",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        64
+      ],
+      "id": "47583e3d-8957-4d6d-9562-a81274422a30",
+      "name": "Send a message2",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json['e-mail'] }}",
+        "subject": "【報名完成】AI 專案管理班｜學會用AI 提升專案效率",
+        "emailType": "text",
+        "message": "親愛的學員您好：\n您已成功報名《AI 專案管理班》！\n本課程將結合AI 工具與專案管理實務，協助您提升：規劃能力、協作效率、文件產出與專案追蹤能力。\n課程資訊課程名稱：AI 專案管理班\n上課日期：＿＿＿＿＿，上課時間：＿＿＿＿＿，上課地點：＿＿＿＿＿\n課前準備事項\n請於上課前完成以下準備：\n自備筆電、建立ChatGPT 帳號建議安裝Notion 或Trello 建議準備目前工作上的專案案例\n注意事項\n課程費用6500，請記得於5月23日前完成匯款，\n匯款帳號:中信銀行，404040404040\n若您已完成匯款，系統將於確認後寄送正式報到通知。如有問題，歡迎直接回覆此信件或加入官方Line 聯繫我們。\n＿＿＿＿教育中心敬上",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        208
+      ],
+      "id": "c281dc56-09d4-4c97-917b-830a259b70f5",
+      "name": "Send a message3",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5220dec1-89b0-4893-bf71-4dc11e324ddd",
+  "meta": {},
+  "id": "v0HI2wK50225cFB6",
+  "tags": []
+}

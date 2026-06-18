@@ -1,0 +1,256 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "會議室租借申請系統",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "租借開始日期",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "租借開始時間(00:00)"
+            },
+            {
+              "fieldLabel": "租借結束日期",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "租借結束時間(00:00)"
+            },
+            {
+              "fieldLabel": "e-mail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        64,
+        -80
+      ],
+      "id": "b74f1a37-31c7-40df-a952-b90977e07e9b",
+      "name": "On form submission",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5a2848e-47b6-4bfd-ba6d-d895241191f4",
+              "name": "租借開始時間",
+              "value": "={{ $json[\"租借開始日期\"] }} {{ $json[\"租借開始時間(00:00)\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "1a271925-8fca-492f-b6f3-935312187fae",
+              "name": "租借結束時間",
+              "value": "={{ $json[\"租借結束日期\"] }} {{ $json[\"租借結束時間(00:00)\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "e587847f-579b-488c-a54f-f3b7f6112f4b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5ecda576-f21d-46de-bbfc-18b1f2960d7a",
+              "leftValue": true,
+              "rightValue": "={{ $json.available }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        -80
+      ],
+      "id": "1bdea0e3-54e2-456c-bc2c-7d58f128d5b7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "your-email@example.com",
+          "mode": "list",
+          "cachedResultName": "your-email@example.com"
+        },
+        "start": "={{ $('Edit Fields').item.json[\"租借開始時間\"] }}",
+        "end": "={{ $('Edit Fields').item.json[\"租借結束時間\"] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        -192
+      ],
+      "id": "b676e570-0c6b-4f22-9be0-2123e4baa21f",
+      "name": "Create an event",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json[\"e-mail\"] }}",
+        "subject": "會議室預約結果",
+        "message": "=<!DOCTYPE html>\n<html lang=\"zh-TW\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>預約成功確認</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n            background-color: #f4f7f6;\n            margin: 0;\n            padding: 30px 15px;\n            color: #333333;\n        }\n        .container {\n            max-width: 500px;\n            margin: 0 auto;\n            background: #ffffff;\n            border-radius: 12px;\n            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);\n            overflow: hidden;\n            border: 1px solid #eef2f5;\n        }\n        .header {\n            background: linear-gradient(135deg, #2ecc71, #27ae60);\n            color: white;\n            text-align: center;\n            padding: 30px 20px;\n        }\n        .header h1 {\n            margin: 0;\n            font-size: 24px;\n            font-weight: 600;\n        }\n        .header p {\n            margin: 10px 0 0 0;\n            opacity: 0.9;\n            font-size: 15px;\n        }\n        .content {\n            padding: 30px 25px;\n        }\n        .info-card {\n            background-color: #f8fafc;\n            border-left: 4px solid #2ecc71;\n            padding: 20px;\n            border-radius: 0 8px 8px 0;\n            margin-bottom: 20px;\n        }\n        .info-label {\n            font-size: 13px;\n            color: #7f8c8d;\n            text-transform: uppercase;\n            letter-spacing: 1px;\n            margin-bottom: 5px;\n        }\n        .info-value {\n            font-size: 16px;\n            color: #2c3e50;\n            font-weight: 500;\n            line-height: 1.5;\n        }\n        .footer {\n            text-align: center;\n            padding: 20px;\n            font-size: 13px;\n            color: #95a5a6;\n            border-top: 1px solid #f1f2f6;\n        }\n    </style>\n</head>\n<body>\n\n    <div class=\"container\">\n        <!-- 頂部狀態 -->\n        <div class=\"header\">\n            <h1>🎉 預約成功確認</h1>\n            <p>您的租借申請已由系統自動安排完成</p>\n        </div>\n\n        <!-- 詳細內容 -->\n        <div class=\"content\">\n            <div class=\"info-card\">\n                <div class=\"info-label\">預約時間</div>\n                <div class=\"info-value\">\n                    {{ $('Edit Fields').item.json[\"租借開始時間\"] }} <br>至<br> {{ $('Edit Fields').item.json[\"租借結束時間\"] }}\n                </div>\n            </div>\n            \n            <p style=\"font-size: 14px; color: #666; line-height: 1.6; margin: 0;\">\n                感謝您的預約！請準時抵達現場。如需取消或變更時間，請提前與我們聯繫。\n            </p>\n        </div>\n\n        <!-- 頁尾 -->\n        <div class=\"footer\">\n            本郵件由系統自動發送，請勿直接回覆。\n        </div>\n    </div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -192
+      ],
+      "id": "9367c594-c75a-4ccf-906d-54f17c241df4",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json[\"e-mail\"] }}",
+        "subject": "會議室預約結果",
+        "message": "=<!DOCTYPE html>\n<html lang=\"zh-TW\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>預約失敗通知</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n            background-color: #f4f7f6;\n            margin: 0;\n            padding: 30px 15px;\n            color: #333333;\n        }\n        .container {\n            max-width: 500px;\n            margin: 0 auto;\n            background: #ffffff;\n            border-radius: 12px;\n            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);\n            overflow: hidden;\n            border: 1px solid #eef2f5;\n        }\n        .header {\n            background: linear-gradient(135deg, #e74c3c, #c0392b);\n            color: white;\n            text-align: center;\n            padding: 30px 20px;\n        }\n        .header h1 {\n            margin: 0;\n            font-size: 24px;\n            font-weight: 600;\n        }\n        .header p {\n            margin: 10px 0 0 0;\n            opacity: 0.9;\n            font-size: 15px;\n        }\n        .content {\n            padding: 30px 25px;\n        }\n        .info-card {\n            background-color: #fff5f5;\n            border-left: 4px solid #e74c3c;\n            padding: 20px;\n            border-radius: 0 8px 8px 0;\n            margin-bottom: 20px;\n        }\n        .info-label {\n            font-size: 13px;\n            color: #95a5a6;\n            text-transform: uppercase;\n            letter-spacing: 1px;\n            margin-bottom: 5px;\n        }\n        .info-value {\n            font-size: 16px;\n            color: #2c3e50;\n            font-weight: 500;\n            line-height: 1.5;\n        }\n        .status-badge {\n            display: inline-block;\n            background-color: #fadbd8;\n            color: #e74c3c;\n            padding: 4px 12px;\n            border-radius: 20px;\n            font-size: 13px;\n            font-weight: bold;\n            margin-bottom: 15px;\n        }\n        .footer {\n            text-align: center;\n            padding: 20px;\n            font-size: 13px;\n            color: #95a5a6;\n            border-top: 1px solid #f1f2f6;\n        }\n    </style>\n</head>\n<body>\n\n    <div class=\"container\">\n        <!-- 頂部狀態 -->\n        <div class=\"header\">\n            <h1>⚠️ 預約未成功通知</h1>\n            <p>抱歉，您申請的租借時段因故無法完成預約</p>\n        </div>\n\n        <!-- 詳細內容 -->\n        <div class=\"content\">\n            <div class=\"status-badge\">預約狀態：時段衝突或無庫存</div>\n            \n            <div class=\"info-card\">\n                <div class=\"info-label\">原申請預約時間</div>\n                <div class=\"info-value\">\n                    {{ $('Edit Fields').item.json[\"租借開始時間\"] }} <br>至<br> {{ $('Edit Fields').item.json[\"租借結束時間\"] }}\n                </div>\n            </div>\n            \n            <p style=\"font-size: 14px; color: #666; line-height: 1.6; margin: 0;\">\n                您申請的時段可能已被其他使用者先一步預約，或是該時段目前暫不開放。建議您**重新選擇其他時間**進行預約。如有任何疑問，歡迎隨時聯絡管理團隊。\n            </p>\n        </div>\n\n        <!-- 頁尾 -->\n        <div class=\"footer\">\n            本郵件由系統自動發送，請勿直接回覆。\n        </div>\n    </div>\n\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        32
+      ],
+      "id": "91373281-d9b3-4ed6-8506-36bb35494cae",
+      "name": "Send a message1",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "your-email@example.com",
+          "mode": "list",
+          "cachedResultName": "your-email@example.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -80
+      ],
+      "id": "551c5422-8537-46b1-a4b6-994b911ef90a",
+      "name": "Get availability in a calendar",
+      "credentials": {}
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get availability in a calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "81b5c1bb-1a4e-4bbc-8757-97716a9d26d6",
+  "meta": {},
+  "id": "XnlqIDaB8036qhCo",
+  "tags": []
+}

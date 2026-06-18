@@ -1,0 +1,269 @@
+{
+  "name": "(1-1)天氣預報E-mail自動通知員",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_CWA_API_KEY"
+            },
+            {
+              "name": "locationName",
+              "value": "高雄市"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -480,
+        -240
+      ],
+      "id": "1ead5798-5130-459e-821e-99751902e0c3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "087d5836-2820-4d11-8f0d-c64d41d4c139",
+              "name": "地區",
+              "value": "={{ $json.records.location[0].locationName }}",
+              "type": "string"
+            },
+            {
+              "id": "3e9f3ce3-60ab-4cc3-ba64-a35250a537f9",
+              "name": "氣候時間區間(開始)",
+              "value": "={{ $json.records.location[0].weatherElement[0].time[0].startTime }}",
+              "type": "string"
+            },
+            {
+              "id": "f0f7e4e5-a116-4bfd-a6ec-d3b9c83ead30",
+              "name": "氣候時間區間(結束)",
+              "value": "={{ $json.records.location[0].weatherElement[0].time[0].endTime }}",
+              "type": "string"
+            },
+            {
+              "id": "de7f5723-88f2-4b62-b75e-89305faa4bbe",
+              "name": "氣候說明",
+              "value": "={{ $json.records.location[0].weatherElement[0].time[0].parameter.parameterName }}",
+              "type": "string"
+            },
+            {
+              "id": "72e003a8-e139-4d17-93ba-1a440c3df74c",
+              "name": "降雨比例(%)",
+              "value": "={{ $json.records.location[0].weatherElement[1].time[0].parameter.parameterName }}",
+              "type": "number"
+            },
+            {
+              "id": "cbab1c15-cc37-4189-b754-6255ee9529aa",
+              "name": "天氣最低溫度(度)",
+              "value": "={{ $json.records.location[0].weatherElement[2].time[0].parameter.parameterName }}",
+              "type": "string"
+            },
+            {
+              "id": "f2ff4eeb-1ce4-4d29-b5f3-d844f93d661c",
+              "name": "天氣最高溫度(度)",
+              "value": "={{ $json.records.location[0].weatherElement[4].time[0].parameter.parameterName }}",
+              "type": "string"
+            },
+            {
+              "id": "ca882a12-beb0-48a5-9ba2-dd63c2570572",
+              "name": "天氣體感溫度",
+              "value": "={{ $json.records.location[0].weatherElement[3].time[0].parameter.parameterName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        -240
+      ],
+      "id": "9475d006-40d0-4d54-ae66-3be8ba7a1023",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=今日{{ $json['地區'] }}的氣象分析 - {{ $now.format('yyyy-MM-dd') }}",
+        "emailType": "text",
+        "message": "=今日{{ $now.format('yyyy-MM-dd') }}的氣象分析\n地區：{{ $('Edit Fields').item.json['地區'] }}\n時間：{{ $('Edit Fields').item.json['天氣最高溫度(度)'] }} ~ {{ $json[\"天氣最高溫度(度)\"] }}\n☁️氣候情況：{{ $('Edit Fields').item.json['氣候說明'] }}\n☔降雨機率：{{ $('Edit Fields').item.json['降雨比例(%)'] }}%\n🌡️氣候溫度：{{ $('Edit Fields').item.json['天氣最低溫度(度)'] }}℃ ~ {{ $('Edit Fields').item.json[\"天氣最高溫度(度)\"] }}℃\n🌡️體感溫度：{{ $('Edit Fields').item.json['天氣體感溫度'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -304
+      ],
+      "id": "77777d2b-fc09-49de-a98b-9096c4a7f458",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 16,
+              "triggerAtMinute": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        -240
+      ],
+      "id": "d8adb999-ef8b-4c03-b8f2-bf5665979ce3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5ab512f-ca98-47ef-ae49-10024673428f",
+              "leftValue": "={{ $json[\"降雨比例(%)\"] }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -240
+      ],
+      "id": "6fb7834d-8fa7-4a34-a514-191afb8e8bcc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=今日{{ $json['地區'] }}的氣象分析 - {{ $now.format('yyyy-MM-dd') }}",
+        "emailType": "text",
+        "message": "=今日{{ $now.format('yyyy-MM-dd') }}的氣象分析\n地區：{{ $('Edit Fields').item.json['地區'] }}\n時間：{{ $('Edit Fields').item.json['天氣最低溫度(度)'] }} ~ {{ $json[\"天氣最高溫度(度)\"] }}\n☁️氣候情況：{{ $('Edit Fields').item.json['氣候說明'] }}\n☔降雨機率：{{ $('Edit Fields').item.json['降雨比例(%)'] }}%\n🌡️氣候溫度：{{ $('Edit Fields').item.json['天氣最低溫度(度)'] }}℃ ~ {{ $('Edit Fields').item.json[\"天氣最高溫度(度)\"] }}℃\n🌡️體感溫度：{{ $('Edit Fields').item.json['天氣體感溫度'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -160
+      ],
+      "id": "44c46eac-cbe9-47d8-b411-90d224ff941e",
+      "name": "Send a message2",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得前一個節點的數據\nconst data = $input.item.json;\n\n// 格式化日期\nconst date = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });\n\n// 根據降雨機率判斷顏色提示 (選擇性功能)\nconst rainColor = parseInt(data['降雨比例(%)']) > 50 ? '#ff4d4f' : '#1890ff';\n\n// 定義 HTML 模板\nconst htmlContent = `\n<!DOCTYPE html>\n<html>\n<head>\n    <style>\n        .card {\n            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;\n            max-width: 450px;\n            margin: 20px auto;\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n            border-radius: 20px;\n            color: white;\n            padding: 30px;\n            box-shadow: 0 10px 20px rgba(0,0,0,0.2);\n        }\n        .header {\n            text-align: center;\n            border-bottom: 1px solid rgba(255,255,255,0.2);\n            padding-bottom: 15px;\n            margin-bottom: 20px;\n        }\n        .location { font-size: 24px; font-weight: bold; margin: 0; }\n        .date { font-size: 14px; opacity: 0.8; }\n        \n        .temp-section {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            margin-bottom: 25px;\n        }\n        .main-temp {\n            font-size: 48px;\n            font-weight: 300;\n        }\n        .weather-desc {\n            font-size: 18px;\n            background: rgba(255,255,255,0.2);\n            padding: 5px 15px;\n            border-radius: 20px;\n        }\n        \n        .details {\n            display: grid;\n            grid-template-columns: 1fr 1fr;\n            gap: 15px;\n        }\n        .detail-item {\n            background: rgba(255,255,255,0.1);\n            padding: 15px;\n            border-radius: 12px;\n            text-align: center;\n        }\n        .label { font-size: 12px; opacity: 0.7; margin-bottom: 5px; display: block; }\n        .value { font-size: 16px; font-weight: bold; }\n        \n        .footer {\n            margin-top: 20px;\n            text-align: center;\n            font-size: 12px;\n            opacity: 0.6;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"card\">\n        <div class=\"header\">\n            <p class=\"location\">📍 ${data['地區']}</p>\n            <p class=\"date\">${date}</p>\n        </div>\n        \n        <div class=\"temp-section\">\n            <div class=\"main-temp\">${data['天氣最高溫度(度)']}°C</div>\n            <div class=\"weather-desc\">☁️ ${data['氣候說明']}</div>\n        </div>\n        \n        <div class=\"details\">\n            <div class=\"detail-item\">\n                <span class=\"label\">降雨機率</span>\n                <span class=\"value\" style=\"color: ${rainColor}\">☔ ${data['降雨比例(%)']}%</span>\n            </div>\n            <div class=\"detail-item\">\n                <span class=\"label\">體感溫度</span>\n                <span class=\"value\">🌡️ ${data['天氣體感溫度']}</span>\n            </div>\n            <div class=\"detail-item\">\n                <span class=\"label\">最低溫度</span>\n                <span class=\"value\">❄️ ${data['天氣最低溫度(度)']}°C</span>\n            </div>\n            <div class=\"detail-item\">\n                <span class=\"label\">更新時間</span>\n                <span class=\"value\">🕒 剛剛</span>\n            </div>\n        </div>\n        \n        <div class=\"footer\">\n            此訊息由 n8n 自動化助理發送\n        </div>\n    </div>\n</body>\n</html>\n`;\n\n// 回傳給下一個節點使用\nreturn {\n  html: htmlContent\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        -96
+      ],
+      "id": "9a22afd8-029e-4f1f-8e67-8f2167e26ee0",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "84641f27-c2e8-4903-b8f7-966ab4af4a2b",
+  "meta": {},
+  "id": "zhgIxMfGkiE10tqp",
+  "tags": []
+}

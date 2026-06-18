@@ -1,0 +1,192 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "d8a74db1-2c1a-42c2-a078-daac087693e5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "outputs = []\n\n# 在 Run Once For All Items 模式下，輸入變數名稱為 items\nfor item in _items:\n    data = item[\"json\"]\n    \n    name = data.get(\"請款人姓名\", \"\")\n    text = data.get(\"請款說明摘要\", \"\")\n    \n    # --- 1. 提取發票號碼 (純字串邏輯) ---\n    invoice_no = \"\"\n    # 尋找英文字母開頭的位置（發票通常是兩個大寫字母，如 AB-12345678 或 AB12345678）\n    for i in range(len(text) - 9):  # 至少要有 10 碼 (2字母+8數字)\n        if text[i:i+2].isalpha() and text[i+2:i+10].isdigit():\n            invoice_no = text[i:i+10].upper()\n            break\n        elif text[i:i+2].isalpha() and text[i+2] == '-' and text[i+3:i+11].isdigit():\n            invoice_no = text[i:i+11].upper()\n            break\n\n    # 移除文字中的發票號碼，避免干擾金額辨識\n    text_no_inv = text.replace(invoice_no, \"\") if invoice_no else text\n\n    # --- 2. 提取發票金額 (純字串邏輯) ---\n    invoice_amt = \"\"\n    \n    # 清理非數字字元，但保留跟金額相關的線索\n    # 先嘗試抓取「元」前面的數字\n    if \"元\" in text_no_inv:\n        parts = text_no_inv.split(\"元\")[0]\n        # 從後往前找連續的數字與逗號\n        amt_str = \"\"\n        for char in reversed(parts):\n            if char.isdigit() or char == \",\":\n                amt_str = char + amt_str\n            elif amt_str: # 如果已經拿到數字，遇到非數字就中斷\n                break\n        invoice_amt_str = amt_str.replace(\",\", \"\")\n        if invoice_amt_str.isdigit():\n            invoice_amt = int(invoice_amt_str)\n\n    # 如果沒找到「元」，嘗試找「金額」、「總共」或「$」後面的數字\n    if not invoice_amt:\n        trigger_words = [\"金額\", \"總共\", \"$\", \"NT$\"]\n        target_part = \"\"\n        for word in trigger_words:\n            if word in text_no_inv:\n                target_part = text_no_inv.split(word)[1]\n                break\n        \n        if target_part:\n            amt_str = \"\"\n            for char in target_part:\n                if char.isdigit() or char == \",\":\n                    amt_str += char\n                elif char in [\":\", \"：\", \"是\", \" \"]:\n                    continue\n                elif amt_str: # 遇到數字結束後的其他字元就跳出\n                    break\n            invoice_amt_str = amt_str.replace(\",\", \"\")\n            if invoice_amt_str.isdigit():\n                invoice_amt = int(invoice_amt_str)\n\n    # --- 3. 建立輸出欄位架構 ---\n    cleaned_data = {\n        \"請款人\": name,\n        \"原始文字\": text,\n        \"發票號碼\": invoice_no,\n        \"發票金額\": invoice_amt\n    }\n    \n    outputs.append({\"json\": cleaned_data})\n\nreturn outputs"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -96
+      ],
+      "id": "0e9ab19c-f2a6-4740-b981-692f80757f91",
+      "name": "Code in Python"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "發票資料",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "工作表1",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "請款人": "={{ $json[\"請款人\"] }}",
+            "原始文字": "={{ $json[\"原始文字\"] }}",
+            "發票號碼": "={{ $json[\"發票號碼\"] }}",
+            "發票金額": "={{ $json[\"發票金額\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "請款人",
+              "displayName": "請款人",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "原始文字",
+              "displayName": "原始文字",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "發票號碼",
+              "displayName": "發票號碼",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "發票金額",
+              "displayName": "發票金額",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -96
+      ],
+      "id": "9f48c544-d345-48f4-be4a-bb984ea2914e",
+      "name": "Append row in sheet",
+      "credentials": {}
+    }
+  ],
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "id": 1,
+          "請款人姓名": "陳助理",
+          "請款說明摘要": "購買中心A4影印紙3包，發票號碼：AB-12345678，總共是450元"
+        }
+      },
+      {
+        "json": {
+          "id": 2,
+          "請款人姓名": "林研究員",
+          "請款說明摘要": "【專案核銷】發票 XY98765432 購買演講茶水費 $1,200"
+        }
+      },
+      {
+        "json": {
+          "id": 3,
+          "請款人姓名": "張助理",
+          "請款說明摘要": "搭乘高鐵至台北開會車票核銷（發票號碼:QZ-55667788) 金額：1500"
+        }
+      },
+      {
+        "json": {
+          "id": 4,
+          "請款人姓名": "王專案副理",
+          "請款說明摘要": "11月份文具用品費用，發票號碼是 KT-88881234 金額:NT$ 680元。"
+        }
+      },
+      {
+        "json": {
+          "id": 5,
+          "請款人姓名": "李助理",
+          "請款說明摘要": "印製ESG研討會海報大圖輸出，發票NO: pp11223344，老闆說總共2800元"
+        }
+      },
+      {
+        "json": {
+          "id": 6,
+          "請款人姓名": "賴工讀生",
+          "請款說明摘要": "買評審便當20個 發票:QQ-44556677金額:2000元"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in Python": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "313786b0-e8a4-4dd6-80d3-f5c9f6cb5824",
+  "meta": {},
+  "id": "bwuGoZeuiJxEPy9m",
+  "tags": []
+}
